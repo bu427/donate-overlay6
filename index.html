@@ -2,36 +2,23 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <title>Donate Overlay</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600&display=swap" rel="stylesheet">
+    <title>Donation Overlay with Slip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background-color: rgba(0, 0, 0, 0); /* พื้นหลังโปร่งใสสำหรับ OBS */
-            font-family: 'Kanit', sans-serif;
+        body { margin: 0; background: transparent; overflow: hidden; font-family: 'Kanit', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        #donation-alert {
+            display: none; background: rgba(20, 20, 20, 0.9); border: 3px solid #fe2c55; box-shadow: 0 0 20px rgba(37, 244, 238, 0.5);
+            width: 400px; padding: 25px; border-radius: 20px; text-align: center; color: white;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        #donate-container {
-            display: flex;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 20px;
-            border-radius: 15px;
-            border-left: 10px solid #ffcc00;
-            width: fit-content;
-            animation: slideIn 1s ease-out;
-            visibility: hidden; /* ซ่อนไว้ก่อนมีข้อมูล */
-        }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        .name { color: #ffcc00; font-size: 32px; margin-right: 15px; }
-        .amount { color: #ffffff; font-size: 28px; }
-
-        @keyframes slideIn {
-            from { transform: translateX(-100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
+        .donor-info { font-size: 24px; font-weight: bold; color: #fff; margin-bottom: 10px; }
+        .donor-name { color: #25f4ee; }
+        .donation-amount { font-size: 36px; color: #fe2c55; font-weight: bold; margin-bottom: 15px; }
+        .donor-message { font-size: 18px; color: #ddd; background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 10px; margin-bottom: 20px; font-style: italic; }
     </style>
 </head>
 <body>
