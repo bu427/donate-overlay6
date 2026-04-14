@@ -2,77 +2,85 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@700&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; background: transparent; overflow: hidden; font-family: 'Kanit', sans-serif; }
-        #alert-box { 
-            display: none; /* ซ่อนไว้รอข้อมูลใหม่ */
-            background: rgba(0, 0, 0, 0.9); color: white; 
-            padding: 25px; border-radius: 20px; border: 3px solid #fe2c55;
-            width: 350px; text-align: center; margin: 20px auto;
-            animation: popIn 0.5s ease;
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: transparent;
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
         }
-        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
-        h2 { color: #25f4ee; margin: 0; }
-        h3 { color: #fe2c55; font-size: 30px; margin: 10px 0; }
-        p { font-style: italic; color: #ddd; }
+
+        #donate-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #fe2c55; /* สีชมพู TikTok */
+            box-shadow: 0 0 15px #25f4ee; /* สีฟ้า TikTok */
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            min-width: 250px;
+            text-align: center;
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .show { transform: scale(1) !important; }
+
+        .label { font-size: 14px; color: #25f4ee; text-transform: uppercase; letter-spacing: 1px; }
+        .name { font-size: 28px; color: #ffffff; margin: 2px 0; }
+        .amount { font-size: 32px; color: #fe2c55; }
     </style>
 </head>
 <body>
 
-    <div id="alert-box">
-        <h2 id="donor-name">...</h2>
-        <h3 id="donor-amount">...</h3>
-        <p id="donor-message">...</p>
+    <div id="donate-card">
+        <div class="label">Latest Donation</div>
+        <div class="name" id="user-name">---</div>
+        <div class="amount" id="user-amount">฿0</div>
     </div>
 
-    <audio id="alert-sound" src="alert-sound.mp3"></audio>
-
     <script>
-        const webAppUrl = 'https://script.google.com/macros/s/AKfycbwR7uJSQEx0T6rlvYIv-fZgdeHzHDu0bnQP0I7Ydw_miD7PVvUwTUNhkbv1a6JOLWyM/exec'; 
-        
-        // ตัวแปรสำคัญสำหรับเช็คไม่ให้แจ้งเตือนซ้ำ
-        let lastDataString = ""; 
+        // แทนที่ด้วยลิงก์ CSV จาก Google Sheets ของคุณ
+        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8uL7yDtj-tUEluvGndvQbS0FIXXFTxyM24atiP7Uj25ENsy2CwdgnXBSHEb3h0OOSVFA5gB3ySsw/pub?output=csv';
+        let lastData = "";
 
-        async function updateData() {
+        async function checkSheet() {
             try {
-                const response = await fetch(webAppUrl);
-                const data = await response.json();
+                const response = await fetch(sheetUrl + '?t=' + new Date().getTime()); // ป้องกัน Cache
+                const text = await response.text();
+                const rows = text.split('\n').map(row => row.split(','));
+                
+                const lastRow = rows[rows.length - 1];
+                const name = lastRow[0];
+                const amount = lastRow[1];
 
-                // สร้างข้อความรวมเพื่อเช็คว่าเป็นข้อมูลชุดเดิมไหม
-                const currentDataString = data.name + data.amount + data.message;
-
-                // เงื่อนไข: ถ้าข้อมูลใหม่ "ไม่เหมือน" ข้อมูลเดิม และ ข้อมูลต้องไม่ว่าง
-                if (currentDataString !== lastDataString) {
-                    
-                    // อัปเดตข้อมูลล่าสุดเก็บไว้ทันที เพื่อไม่ให้ซ้ำในลูปถัดไป
-                    lastDataString = currentDataString;
-
-                    // แสดงผลข้อมูล
-                    document.getElementById('donor-name').innerText = data.name;
-                    document.getElementById('donor-amount').innerText = "฿" + data.amount;
-                    document.getElementById('donor-message').innerText = data.message;
-                    
-                    // แสดงกล่องแจ้งเตือน
-                    const box = document.getElementById('alert-box');
-                    box.style.display = 'block';
-
-                    // เล่นเสียง
-                    const sound = document.getElementById('alert-sound');
-                    sound.play().catch(e => console.log("รอคลิก Interact ก่อน"));
-
-                    // ตั้งเวลาให้หายไปหลังจาก 10 วินาที
-                    setTimeout(() => { 
-                        box.style.display = 'none'; 
-                    }, 10000);
+                if (name + amount !== lastData && name !== undefined) {
+                    showPopup(name, amount);
+                    lastData = name + amount;
                 }
-            } catch (error) {
-                console.log("กำลังรอโดเนทใหม่...");
-            }
+            } catch (e) { console.error("Error:", e); }
         }
 
-        // เช็คทุกๆ 5 วินาที
-        setInterval(updateData, 5000);
-        updateData();
+        function showPopup(name, amount) {
+            const card = document.getElementById('donate-card');
+            document.getElementById('user-name').innerText = name;
+            document.getElementById('user-amount').innerText = "฿" + amount;
+            
+            card.classList.add('show');
+            
+            // แสดงค้างไว้ 10 วินาทีแล้วค่อยซ่อน (หรือเอาบรรทัดล่างออกถ้าจะให้โชว์ตลอด)
+            // setTimeout(() => { card.classList.remove('show'); }, 10000);
+        }
+
+        setInterval(checkSheet, 5000); // เช็คทุก 5 วินาที
+        checkSheet();
     </script>
 </body>
 </html>
